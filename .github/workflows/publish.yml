@@ -1,0 +1,50 @@
+# Builds the site whenever main changes and puts the result on the deploy branch.
+# The hosting account watches the deploy branch and publishes each new commit on it,
+# so nothing reaches omani.life until it has been merged into main.
+name: Build and publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the script and build dist/
+        run: |
+          node --version
+          node --check assets/js/app.js
+          node tools/build-dist.mjs
+
+      - name: Put dist/ on the deploy branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          out="$RUNNER_TEMP/deploy"
+          if git fetch --depth 1 origin deploy:deploy 2>/dev/null; then
+            git worktree add "$out" deploy
+          else
+            git worktree add --orphan -b deploy "$out"
+          fi
+          # replace everything on the branch with the fresh build
+          find "$out" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -r dist/. "$out/"
+          cd "$out"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "The build is the same as what is already published."
+            exit 0
+          fi
+          git commit -q -m "Build of ${GITHUB_SHA::7}: $(git -C "$GITHUB_WORKSPACE" log -1 --format=%s)"
+          git push origin deploy
