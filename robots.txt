@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://omani.life/sitemap.xml
