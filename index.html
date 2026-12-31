@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>My Oman: interactive map of Oman’s wilayats and governorates</title>
+  <meta name="description" content="A free map of Oman's 11 governorates and 63 wilayats. Colour in the wilayats you have visited, see how much of the country you have covered, then save the map as an image or share it as a link. No account needed.">
+  <meta name="theme-color" content="#fdfdfb">
+  <meta property="og:title" content="My Oman">
+  <meta property="og:description" content="Colour in the wilayats of Oman you have visited and share your map.">
+  <meta property="og:type" content="website">
+  <link rel="canonical" href="https://omani.life/">
+  <meta property="og:url" content="https://omani.life/">
+  <!-- The same page in each language, for search engines. -->
+  <link rel="alternate" hreflang="en" href="https://omani.life/">
+  <link rel="alternate" hreflang="ar" href="https://omani.life/?lang=ar">
+  <link rel="alternate" hreflang="x-default" href="https://omani.life/">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="ar_OM">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "My Oman",
+    "alternateName": "خريطتي لعمان",
+    "url": "https://omani.life/",
+    "description": "An interactive map of Oman's 11 governorates and 63 wilayats. Colour in the wilayats you have visited, then save the map as an image or share it as a link.",
+    "applicationCategory": "TravelApplication",
+    "operatingSystem": "Any",
+    "inLanguage": ["en", "ar"],
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "OMR" },
+    "image": "https://omani.life/assets/img/share.png",
+    "author": { "@type": "Person", "name": "Muslim Sumon", "url": "https://www.linkedin.com/in/musumon/" }
+  }
+  </script>
+  <!-- The picture shown beside a link to the site. Sites such as LinkedIn and Facebook only accept a full
+       address here (https://...). Run "node tools/set-domain.mjs your-domain" once the site has one. -->
+  <meta property="og:image" content="https://omani.life/assets/img/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A map of Oman with some wilayats coloured in, titled My Oman.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- The address printed on the saved image. Leave empty to use the address the page is open at;
+       once the site has a domain, put it here, for example content="myoman.example". -->
+  <meta name="site-address" content="omani.life">
+  <!-- Google Analytics measurement ID (looks like G-XXXXXXXXXX). Leave empty for no visit counting. -->
+  <meta name="ga-id" content="G-Y0E91FJBSN">
+  <link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/markazi-text-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/noto-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <a class="skip" href="#list" data-t="skip">Skip to the list of wilayats</a>
+
+  <header class="top">
+    <h1 data-t="title">My Oman</h1>
+    <button class="lang" id="lang" type="button" lang="ar">عربي</button>
+  </header>
+
+  <div class="viewing" id="viewing" hidden>
+    <p id="viewingText"></p>
+    <button type="button" id="makeOwn" data-t="makeOwn">Make my own</button>
+  </div>
+
+  <div class="app">
+    <section class="mapcol" aria-labelledby="mapTitle">
+      <h2 id="mapTitle" hidden data-t="mapTitle">Map of Oman</h2>
+
+      <div class="tally" id="tally" aria-live="polite">
+        <p class="tally-num"><b id="count">0</b><span id="total">/63</span></p>
+        <p class="tally-text"><span id="tallyA">wilayats visited</span><span id="tallyB"></span></p>
+        <p class="rank" id="rank"><span class="level" id="level" hidden></span><span class="rank-next" id="rankNext"></span></p>
+      </div>
+
+      <div class="mapwrap" id="mapwrap">
+        <svg id="map" role="img" aria-labelledby="mapDesc" xmlns="http://www.w3.org/2000/svg"><desc id="mapDesc"></desc></svg>
+        <div class="grat-labels" id="grat" aria-hidden="true"></div>
+        <div class="scale" id="scale" aria-hidden="true"><span></span><i></i></div>
+        <p class="imprint" data-t="imprint">Boundaries: Ministry of Interior and NCSI, Oman</p>
+        <div class="zoom">
+          <button type="button" id="zoomIn" data-t-label="zoomIn" aria-label="Zoom in"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v12M3 9h12"/></svg></button>
+          <button type="button" id="zoomOut" data-t-label="zoomOut" aria-label="Zoom out"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h12"/></svg></button>
+          <button type="button" id="zoomHome" data-t-label="zoomHome" aria-label="Show all of Oman"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 7V3h4M11 3h4v4M15 11v4h-4M7 15H3v-4"/></svg></button>
+        </div>
+        <div class="plate" id="plate" aria-hidden="true">
+          <p class="plate-name"></p>
+          <p class="plate-other"></p>
+          <p class="plate-meta"><i></i><span></span></p>
+        </div>
+      </div>
+
+      <div class="rail" id="rail"></div>
+    </section>
+
+    <aside class="sheet" id="list" tabindex="-1" aria-labelledby="listTitle">
+      <h2 id="listTitle" data-t="listTitle">Wilayats by governorate</h2>
+      <label class="find">
+        <span hidden data-t="find">Find a wilayat</span>
+        <svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.5" cy="7.5" r="5"/><path d="M11.5 11.5 16 16"/></svg>
+        <input type="search" id="find" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Find a wilayat" data-t-ph="find" data-t-label="find" aria-label="Find a wilayat">
+      </label>
+      <p class="none" id="none" hidden></p>
+      <div id="govs"></div>
+
+      <section class="extra" aria-labelledby="optTitle">
+        <h2 id="optTitle" data-t="optTitle">On the map</h2>
+        <label class="field"><span data-t="nameLabel">Name on the map</span>
+          <input type="text" id="who" maxlength="24" autocomplete="given-name" placeholder="Optional" data-t-ph="optional">
+        </label>
+        <label class="check"><input type="checkbox" id="names" checked><span data-t="showNames">Show place names</span></label>
+        <button type="button" class="quiet" id="clear" data-t="clear">Clear my map</button>
+      </section>
+
+      <section class="extra about" aria-labelledby="aboutTitle">
+        <h2 id="aboutTitle" data-t="aboutTitle">About this map</h2>
+        <p data-t="about1">Colour in the wilayats you have visited, then save the map as an image or share it as a link. There is no account. Your map is kept in this browser, and a shared link holds only the wilayats you chose and the name you typed.</p>
+        <p class="fine" data-t="about2">Boundaries: Ministry of Interior, Sultanate of Oman, published by the National Centre for Statistics and Information (NCSI) and distributed by geoBoundaries under the Oman Open Data License. They are simplified here for the screen, and small islands are left out. Other land: Natural Earth.</p>
+        <p class="fine" data-t="about3">This map is for travel memories. It is not an authority on boundaries.</p>
+        <p class="fine" id="aboutCount" data-t="aboutCount" hidden>Visits to this page are counted with Google Analytics. Your map and the name you type are not sent to it.</p>
+        <p class="fine"><span data-t="about4">A weekend project by</span> <a href="https://www.linkedin.com/in/musumon/" target="_blank" rel="noopener" dir="ltr">Muslim Sumon</a>. <span data-t="writeTo">Write to</span> <a href="mailto:my@omani.life" dir="ltr">my@omani.life</a></p>
+        <details class="privacy">
+          <summary data-t="privacyTitle">Privacy policy</summary>
+          <p class="fine" data-t="privacy1">This site has no accounts and no database. Your map and the name you type stay in your own browser, on your device, so they are still there next time. To remove them, press Clear my map and empty the name box, or clear your browser’s data for this site.</p>
+          <p class="fine" data-t="privacy2">A link you share carries the wilayats you chose and the name you typed. Anyone you send it to can see both. I cannot see your map unless you send me the link. The picture you save is made on your device and is not uploaded anywhere.</p>
+          <p class="fine" data-t="privacy3">Visits are counted with Google Analytics. Google receives the page address, the kind of device and browser, roughly which country or city the visit came from, and whether the share or save button was pressed. It sets a cookie to tell a returning visitor from a new one. Your map and your name are not sent to it.</p>
+          <p class="fine" data-t="privacy4">The companies that host and deliver the site, Hostinger and Cloudflare, keep the usual connection logs, which include IP addresses.</p>
+          <p class="fine" data-t="privacy5">Last updated 31 December 2026. If something here is unclear, write to the address above.</p>
+        </details>
+      </section>
+    </aside>
+
+    <div class="actions">
+      <button type="button" class="btn pri" id="share" data-t="share">Share my map</button>
+      <div class="savebox">
+        <button type="button" class="btn" id="save" data-t="save" aria-expanded="false" aria-controls="formats">Save image</button>
+        <div class="formats" id="formats" role="group" aria-labelledby="formatsTitle" hidden>
+          <p id="formatsTitle" data-t="formatsTitle">Which shape?</p>
+          <button type="button" class="format" data-format="post">
+            <i class="shape shape-post" aria-hidden="true"></i>
+            <span><b data-t="fmtPost">Post</b><small data-t="fmtPostFor">Instagram, LinkedIn, WhatsApp chats</small></span>
+          </button>
+          <button type="button" class="format" data-format="story">
+            <i class="shape shape-story" aria-hidden="true"></i>
+            <span><b data-t="fmtStory">Story</b><small data-t="fmtStoryFor">WhatsApp Status, Instagram Stories</small></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <p id="toastText"></p>
+    <button type="button" id="toastAct" hidden></button>
+    <input type="text" id="toastLink" readonly hidden aria-label="Link to your map" data-t-label="linkLabel">
+  </div>
+
+  <noscript><p style="padding:20px;background:#fdfdfb">This map needs JavaScript to draw the wilayats and remember your choices.</p></noscript>
+
+  <script src="assets/js/oman-data.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

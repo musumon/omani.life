@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Link preview card (1200 x 630)</title>
+<!--
+  The picture that messaging apps and social sites show beside a link to the site.
+  It is the same for every link, so it shows an example map, not anyone's own.
+
+  To rebuild assets/img/share.png, serve the project folder, open this page in a browser window
+  sized to exactly 1200 x 630 (the device toolbar in the browser's developer tools can do this),
+  capture a screenshot of it, and save the capture as assets/img/share.png.
+-->
+<link rel="stylesheet" href="../assets/css/app.css">
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: var(--sea); }
+  svg { position: absolute; inset: 0; width: 1200px; height: 630px; }
+  .land { fill: var(--land); stroke: var(--coast); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+  .grat { fill: none; stroke: #ffffffb3; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+  .wil { stroke: var(--ink); stroke-opacity: 0.75; stroke-width: 0.8px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .gov { fill: none; stroke: var(--ink); stroke-width: 2px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .card {
+    position: absolute; left: 56px; top: 50%; transform: translateY(-50%);
+    width: 520px; box-sizing: border-box; padding: 34px 36px 32px;
+    background: var(--paper); border: 3px solid var(--ink); color: var(--ink);
+  }
+  .card h1 { margin: 0; font: 700 104px/0.95 var(--serif); letter-spacing: -0.01em; }
+  .card .ar-title { margin: 6px 0 0; font: 700 62px/1.15 var(--serif); direction: rtl; text-align: left; }
+  .card hr { margin: 22px 0 20px; border: 0; border-top: 3px solid var(--ink); }
+  .card p { margin: 0; font: 500 27px/1.3 var(--sans); }
+  .card p.ar { margin-top: 10px; direction: rtl; text-align: left; font-size: 28px; }
+</style>
+</head>
+<body>
+<svg id="map" viewBox="0 0 1200 630" aria-hidden="true"></svg>
+<div class="card">
+  <h1>My Oman</h1>
+  <div class="ar-title" lang="ar">خريطتي لعمان</div>
+  <hr>
+  <p>How many of Oman’s 63 wilayats have you been to?</p>
+  <p class="ar" lang="ar">كم ولاية سرت من ولايات عمان الـ٦٣؟</p>
+</div>
+<script src="../assets/js/oman-data.js"></script>
+<script>
+  (function () {
+    const D = window.OMAN_MAP;
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.getElementById("map");
+    const el = (name, attrs, parent) => {
+      const n = document.createElementNS(NS, name);
+      for (const k in attrs) n.setAttribute(k, attrs[k]);
+      parent.appendChild(n);
+      return n;
+    };
+    // an example journey: the capital, the Batinah coast, Nizwa and the mountains, Sur, Salalah, Khasab
+    const visited = new Set([101, 102, 103, 104, 105, 106, 201, 202, 203, 301, 501, 502, 505, 509, 601, 604, 701, 705, 801, 804, 901, 1103]);
+    const P = D.proj;
+    const lonX = (lon) => ((P.R * lon * Math.PI) / 180 - P.x0) * P.k;
+    const latY = (lat) => (P.y0 - P.R * Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360))) * P.k;
+
+    const s = 590 / D.h; // the country fills the card's height
+    const ox = 1200 - 40 - D.w * s;
+    const oy = 20;
+    const g = el("g", { transform: `translate(${ox} ${oy}) scale(${s})` }, svg);
+    el("path", { class: "land", d: D.land }, g);
+    let grat = "";
+    for (let lon = 30; lon <= 80; lon += 2) grat += `M${lonX(lon).toFixed(1)} -2000V4000`;
+    for (let lat = 6; lat <= 36; lat += 2) grat += `M-4000 ${latY(lat).toFixed(1)}H4000`;
+    el("path", { class: "grat", d: grat }, g);
+    for (const w of D.wils) {
+      el("path", { class: "wil", d: w.d, fill: `var(--${visited.has(w.id) ? "f" : "t"}${w.g})` }, g);
+    }
+    el("path", { class: "gov", d: D.borders }, g);
+  })();
+</script>
+</body>
+</html>
